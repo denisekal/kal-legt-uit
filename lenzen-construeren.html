@@ -1,0 +1,541 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lenzen construeren</title>
+<meta name="claude:search" content="Oefenapp natuurkunde havo 3: beeldconstructie bij een bolle lens, ook met een schuine pijl of een pijl door de hoofdas. Bekijk een voorbeeld stap voor stap en teken daarna zelf de constructiestralen en het beeld, ook bij een virtueel beeld.">
+<style>
+/* layout: kop met modus, tekenvel op volle breedte, daaronder gereedschap en uitleg */
+:root{--bg:#eef1f4;--vel:#ffffff;--fg:#17232f;--zacht:#566575;--rand:#cfd7df;--raster:#e8edf2;--as:#37474f;--lens:#1677a8;--lensvul:#1677a822;--obj:#17232f;--straal:#d35400;--straal2:#0b7a5c;--beeld:#7b2d8e;--fout:#c0262c;--goed:#18794e;--accent:#1677a8;--op:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--vel:#182129;--fg:#e6edf3;--zacht:#9aabbb;--rand:#33424f;--raster:#222e38;--as:#b4c2ce;--lens:#55b6e6;--lensvul:#55b6e62a;--obj:#f2f6f9;--straal:#ffa24d;--straal2:#4fd6a8;--beeld:#d693e8;--fout:#ff7b7f;--goed:#5fd39a;--accent:#55b6e6;--op:#08131b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171d;--vel:#182129;--fg:#e6edf3;--zacht:#9aabbb;--rand:#33424f;--raster:#222e38;--as:#b4c2ce;--lens:#55b6e6;--lensvul:#55b6e62a;--obj:#f2f6f9;--straal:#ffa24d;--straal2:#4fd6a8;--beeld:#d693e8;--fout:#ff7b7f;--goed:#5fd39a;--accent:#55b6e6;--op:#08131b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:clamp(900px,calc((100vh - 300px)*2.53),1240px);margin:0 auto;padding-block:14px;padding-inline:16px;display:flex;flex-direction:column;gap:10px}
+.rij{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tussen{justify-content:space-between}
+h1{font-size:20px;margin:0}
+button,select{font:inherit;color:var(--fg);background:var(--vel);border:1px solid var(--rand);border-radius:6px;padding:5px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--op);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+kbd{font:12px ui-monospace,monospace;opacity:.7;margin-left:6px}
+.gegevens{color:var(--zacht);font-variant-numeric:tabular-nums}
+.gegevens b{color:var(--fg);margin-right:12px}
+.vel{background:var(--vel);border:1px solid var(--rand);border-radius:8px;overflow-x:auto}
+svg{display:block;width:100%;min-width:860px;height:auto;user-select:none}
+.oefen svg{cursor:crosshair}
+.melding{min-height:24px;font-weight:600;font-size:16px}
+.melding.fout{color:var(--fout)}.melding.goed{color:var(--goed)}
+.onder{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.onder{grid-template-columns:1fr}}
+.onder p{margin:0 0 6px}
+ul{margin:0;padding:0;list-style:none}
+li{display:flex;gap:8px;color:var(--zacht)}
+li.klaar{color:var(--goed)}
+.hint{border:1px solid var(--accent);border-radius:8px;padding:8px 12px}
+.hint ol{margin:4px 0;padding-left:20px}
+text{font:14px "Segoe UI",system-ui,sans-serif;fill:var(--fg);paint-order:stroke;stroke:var(--vel);stroke-width:4px;stroke-linejoin:round}
+.nieuw{stroke-dasharray:1;animation:teken .7s ease-out}
+@keyframes teken{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.nieuw{animation:none}}
+</style>
+
+<main id="app">
+  <div class="rij tussen">
+    <h1>Beelden construeren bij een bolle lens</h1>
+    <div class="rij" role="group" aria-label="Modus">
+      <button id="mDemo" aria-pressed="true">1. Voorbeeld</button>
+      <button id="mOefen" aria-pressed="false">2. Zelf oefenen</button>
+    </div>
+  </div>
+  <div class="rij tussen">
+    <div class="gegevens" id="gegevens"></div>
+    <div class="rij">
+      <label for="soort">Situatie</label>
+      <select id="soort">
+        <option value="buiten">Voorwerp verder dan F</option>
+        <option value="binnen">Voorwerp binnen F</option>
+        <option value="as">Pijl door de hoofdas</option>
+        <option value="schuinboven">Schuine pijl boven de as</option>
+        <option value="schuinas">Schuine pijl door de as</option>
+        <option value="terug">Terugwerken: zoek de brandpunten</option>
+        <option value="mix">Willekeurig</option>
+      </select>
+      <button id="nieuw">Nieuwe opgave<kbd>N</kbd></button>
+    </div>
+  </div>
+  <div class="vel"><svg id="svg" viewBox="0 0 1140 450" role="img" aria-label="Tekening van lens, hoofdas, brandpunten en voorwerp"></svg></div>
+
+  <div class="rij tussen" id="balkDemo">
+    <div class="rij">
+      <button id="terug">Vorige<kbd>←</kbd></button>
+      <button id="verder">Volgende stap<kbd>→</kbd></button>
+      <button id="alles">Alles tonen</button>
+    </div>
+    <div class="gegevens" id="teller"></div>
+  </div>
+  <div class="rij tussen" id="balkOefen" hidden>
+    <div class="rij" role="group" aria-label="Wat teken je">
+      <button id="tStraal" aria-pressed="true">Lichtstraal<kbd>1</kbd></button>
+      <button id="tStippel" aria-pressed="false">Stippellijn<kbd>2</kbd></button>
+      <button id="tBeeld" aria-pressed="false">Beeldpijl<kbd>3</kbd></button>
+      <button id="tPunt" aria-pressed="false" hidden>Brandpunt<kbd>4</kbd></button>
+    </div>
+    <div class="rij">
+      <button id="hintKnop">Hint<kbd>H</kbd></button>
+      <button id="opnieuw">Wis tekening</button>
+    </div>
+  </div>
+
+  <div class="melding" id="melding" aria-live="polite"></div>
+  <div class="onder">
+    <div>
+      <p id="uitleg"></p>
+      <div class="hint" id="hint" hidden></div>
+    </div>
+    <ul id="lijst"></ul>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* ---------- natuurkunde (dunne lens, maten in cm, lens in x = 0) ---------- */
+// Lensformule 1/f = 1/v + 1/b. b < 0 betekent een virtueel beeld links van de lens.
+function bereken(f, v, h){
+  const b = v*f/(v-f);
+  const hb = -h*b/v;              // beeldhoogte; negatief = omgekeerd
+  return {f, v, h, b, hb, virtueel: v < f};
+}
+
+/* ---------- opgaven ---------- */
+const kies = a => a[Math.floor(Math.random()*a.length)];
+const tussen = (lo,hi,stap=0.1) => Math.round((lo+Math.random()*(hi-lo))/stap)*stap;
+const GRENS = {x:18, y:6};
+const SOORTEN = ["buiten","binnen","as","schuinboven","schuinas","terug"];
+let vorigeF = 0;
+
+// beeldpunt van een voorwerpspunt [x,y] met x < 0 (links van de lens)
+function beeldVan(f,[x,y]){ const d=bereken(f,-x,y); return [d.b,d.hb]; }
+
+// punten[0] is de punt van de pijl; voet is alleen gevuld als de pijl op de hoofdas staat
+function opgave(soort,f,punten,voet){
+  const beelden = punten.map(p=>beeldVan(f,p));
+  return {soort, f, punten, beelden, voet, beeldVoet: voet ? [beelden[0][0],0] : null, virtueel: soort==="binnen"};
+}
+function geldig(o){
+  const alle=[...o.punten,...o.beelden];
+  if(alle.some(p=>Math.abs(p[0])>GRENS.x || Math.abs(p[1])>GRENS.y)) return false;
+  if(o.beelden.some(q=>Math.abs(q[1])<1)) return false;
+  if(o.punten.length===2){
+    if(o.punten.some(p=>-p[0]<1.5*o.f)) return false;
+    // twee beeldpunten goed uit elkaar, en geen samenvallende punten op de lens
+    if(afstand(o.beelden[0],o.beelden[1])<1.5) return false;
+    const y=[...o.punten.map(p=>p[1]),...o.beelden.map(q=>q[1])];
+    for(let i=0;i<4;i++) for(let j=i+1;j<4;j++) if(Math.abs(y[i]-y[j])<0.5) return false;
+  }
+  return true;
+}
+function maakWaarden(soort){
+  if(soort==="mix") soort=kies(SOORTEN);
+  let f;
+  do{ f=kies([2.5,3,3.5,4,4.5,5,5.5,6,6.5,7]); }while(f===vorigeF);
+  for(let i=0;i<3000;i++){
+    if(i%300===299) f=kies([3,3.5,4,4.5,5]);
+    let o;
+    const om=kies([1,-1]);   // -1: pijl op zijn kop
+    const draai=p=>Math.random()<0.5?p.reverse():p;
+    if(soort==="buiten"||soort==="binnen"){
+      const v = soort==="binnen" ? tussen(0.45*f,0.7*f) : tussen(1.5*f,3*f,0.5);
+      o=opgave(soort,f,[[-v,om*tussen(soort==="binnen"?1.5:1,3.5)]],[-v,0]);
+    }else if(soort==="terug"){
+      const v=tussen(1.5*f,3*f,0.5);
+      o = Math.random()<0.5 ? opgave(soort,f,[[-v,om*tussen(1,3.5)]],[-v,0])
+                            : opgave(soort,f,draai([[-v,tussen(1,3)],[-v,-tussen(1,3)]]),null);
+    }else{
+      const v=tussen(1.7*f,3*f,0.5);
+      if(soort==="as") o=opgave(soort,f,draai([[-v,tussen(1,3)],[-v,-tussen(1,3)]]),null);
+      else{
+        const dx=kies([-1,1])*tussen(1.5,4,0.5)/2;
+        const boven = soort==="schuinas" ? tussen(1,3) : tussen(2.5,4);
+        const onder = soort==="schuinas" ? -tussen(1,3) : tussen(1,1.8);
+        o=opgave(soort,f,draai([[-v+dx,boven],[-v-dx,onder]]),null);
+      }
+    }
+    if(geldig(o)){ vorigeF=f; return o; }
+  }
+  return opgave("buiten",4,[[-10,2]],[-10,0]);
+}
+
+/* Een stap is een lijnstuk dat getekend moet worden.
+   soort: straal | stippel | beeld. vast: twee eindpunten. anders: beginpunt 'van' en richting door 'naar'. */
+const RAYS = [["mid","Optisch midden"],["even","Eerst evenwijdig"],["brand","Via het brandpunt"]];
+const bovenste=(o,i)=>o.punten.length===1||o.punten[i][1]>o.punten[1-i][1];
+const uiteinde=(o,i)=>bovenste(o,i)?"bovenkant":"onderkant";
+const kleurVan=(o,i)=>bovenste(o,i)?"--straal":"--straal2";
+function maakStappen(o){
+  if(o.soort==="terug") return stappenTerug(o);
+  const s=[], O=[0,0], F2=[o.f,0], twee=o.punten.length===2;
+  const spiegel = (van,door) => [2*van[0]-door[0], 2*van[1]-door[1]];
+  o.punten.forEach((P,i)=>{
+    const Q=o.beelden[i], kleur=kleurVan(o,i);
+    const L = {mid:O, even:[0,P[1]], brand:[0,Q[1]]};
+    const start = twee ? "de "+uiteinde(o,i)+" van de pijl" : "de pijlpunt";
+    const info = {
+      mid:{voor:`Van ${start} rechtdoor naar het optisch midden O.`,
+        na:"Door O loopt de straal rechtdoor. Hij verandert niet van richting.", naar:spiegel(O,P)},
+      even:{voor:`Van ${start} evenwijdig aan de hoofdas naar de lens.`,
+        na:"Na de lens gaat deze straal door het brandpunt F rechts.", naar:F2},
+      brand:{voor: o.virtueel ? `Van ${start} naar de lens, alsof de straal uit het linker brandpunt F komt.`
+                              : `Van ${start} door het linker brandpunt F naar de lens.`,
+        na:"Na de lens loopt deze straal evenwijdig aan de hoofdas.", naar:[o.f,Q[1]]}
+    };
+    for(const [id] of RAYS){
+      const r=info[id], k=i+id, basis={straal:id, punt:i, kleur};
+      // bij een virtueel beeld mag de brandpuntstraal ook vanaf F (door P) getekend worden
+      const ook = o.virtueel && id==="brand" ? [[-o.f,0],L[id]] : null;
+      s.push({...basis, id:k+"1", soort:"straal", vast:[P,L[id]], ook, tekst:r.voor, bron:P});
+      s.push({...basis, id:k+"2", soort:"straal", van:L[id], naar:r.naar, na:[k+"1"], tekst:r.na});
+    }
+    if(o.virtueel) for(const [id] of RAYS){
+      const k=i+id;
+      s.push({straal:id, punt:i, kleur, id:k+"3", soort:"stippel", van:L[id], naar:Q, bron:o.punten[i], na:[k+"2"],
+        tekst:"Rechts van de lens lopen de stralen uit elkaar. Verleng deze straal daarom naar links met een stippellijn."});
+    }
+  });
+  const uiteinden = twee ? [o.beelden[1],o.beelden[0]] : [o.beeldVoet,o.beelden[0]];
+  const laatste=o.virtueel?"3":"2";
+  const genoeg=g=>o.punten.every((_,i)=>RAYS.filter(([id])=>g.has(i+id+laatste)).length>=2);
+  s.push({id:"beeld", soort:"beeld", vast:uiteinden, kan:genoeg,
+    tekst: o.virtueel ? "Waar de stippellijnen elkaar snijden ligt de punt van het beeld. Dit beeld is virtueel: rechtop en vergroot."
+      : twee ? "Elk uiteinde heeft een eigen snijpunt. Verbind de twee snijpunten met de beeldpijl. De pijlpunt van het beeld hoort bij de pijlpunt van het voorwerp."
+      : "Waar de stralen elkaar snijden ligt de punt van het beeld. Dit beeld is reëel en omgekeerd."});
+  return s;
+}
+function stappenTerug(o){
+  const s=[], O=[0,0], F1=[-o.f,0], F2=[o.f,0], twee=o.punten.length===2;
+  o.punten.forEach((P,i)=>{
+    const Q=o.beelden[i], basis={straal:"mid",punt:i,kleur:kleurVan(o,i)};
+    const start=twee?"de "+uiteinde(o,i)+" van de pijl":"de pijlpunt";
+    s.push({...basis,id:i+"mid1",soort:"straal",vast:[P,O],tekst:`Trek een lijn van ${start} door het optisch midden O.`});
+    s.push({...basis,id:i+"mid2",soort:"straal",van:O,naar:Q,tot:Q,na:[i+"mid1"],tekst:"De straal loopt rechtdoor tot het scherm. Daar ligt een punt van het beeld."});
+  });
+  const mids=s.map(x=>x.id);
+  s.push({id:"beeld",soort:"beeld",vast:twee?[o.beelden[1],o.beelden[0]]:[o.beeldVoet,o.beelden[0]],na:mids,
+    tekst:twee?"Teken de beeldpijl op het scherm. De pijlpunt van het beeld hoort bij de pijlpunt van het voorwerp."
+              :"Het voorwerp staat met één uiteinde op de hoofdas. Teken de beeldpijl op het scherm, vanaf de hoofdas."});
+  // twee routes per uiteinde; één volledige route is genoeg
+  o.punten.forEach((P,i)=>{
+    const Q=o.beelden[i], L=[0,P[1]], M=[0,Q[1]], basis={punt:i,kleur:kleurVan(o,i)};
+    const kruis=(a,F,b)=>afstand(a,F)+0.3;
+    s.push({...basis,id:i+"v1",straal:"route",soort:"straal",vast:[P,L],na:["beeld"],extra:i>0,
+      tekst:"Teken vanaf het voorwerp een straal evenwijdig aan de hoofdas tot de lens."});
+    s.push({...basis,id:i+"v2",straal:"route",soort:"straal",van:L,naar:Q,tot:Q,min:kruis(L,F2),na:[i+"v1"],extra:i>0,
+      tekst:"Na de lens gaat deze straal naar het beeldpunt. Waar hij de hoofdas snijdt, ligt het rechter brandpunt."});
+  });
+  const route=g=>o.punten.some((_,i)=>(g.has(i+"v2"))||g.has(i+"s2"));
+  s.push({id:"F2",soort:"punt",op:F2,kan:route,tekst:"Markeer hier het rechter brandpunt F."});
+  s.push({id:"F1",soort:"punt",op:F1,kan:route,tekst:"Het andere brandpunt ligt even ver van de lens, aan de linkerkant."});
+  o.punten.forEach((P,i)=>{
+    const Q=o.beelden[i], M=[0,Q[1]], basis={punt:i,kleur:kleurVan(o,i),straal:"route",extra:i>0,omgekeerd:true};
+    s.push({...basis,id:i+"s1",soort:"straal",vast:[Q,M],na:["beeld"],
+      tekst:"Het kan ook andersom. Teken vanaf het beeldpunt op het scherm een lijn evenwijdig aan de hoofdas terug naar de lens."});
+    s.push({...basis,id:i+"s2",soort:"straal",van:M,naar:P,tot:P,min:afstand(M,F1)+0.3,na:[i+"s1"],
+      tekst:"Verbind dat punt op de lens met het voorwerp. Deze lijn snijdt de hoofdas in het linker brandpunt."});
+  });
+  return s;
+}
+// uitbreidpunt: nieuwe opgavetypes krijgen hier een eigen maak() en stappen()
+const TYPES = { pijl:{maak:maakWaarden, stappen:maakStappen} };
+const TYPE = TYPES.pijl;
+
+/* ---------- controle van een getekende lijn ---------- */
+const TOL = 0.9, MINLEN = 1.2, HOEK = 5, DWARS = 0.7;
+const afstand=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+function richting(van,naar){const d=afstand(van,naar);return [(naar[0]-van[0])/d,(naar[1]-van[1])/d];}
+// geeft de fout (kleiner is beter) of null als de lijn buiten de marge valt
+function past(st,a,b){
+  let beste=null;
+  for(const [s,e] of [[a,b],[b,a]]){
+    let err=null;
+    if(st.vast){
+      for(const [p,q] of st.ook?[st.vast,st.ook]:[st.vast]){
+        const d1=afstand(s,p), d2=afstand(e,q);
+        if(d1<=TOL && d2<=TOL && (err===null || d1+d2<err)) err=d1+d2;
+      }
+    }else if(st.soort==="stippel"){
+      // verlengstuk naar links: beginnen mag overal tussen de lens en (ter hoogte van) het voorwerp
+      const u=richting(st.van,st.naar);
+      const meet=p=>{const w=[p[0]-st.van[0], p[1]-st.van[1]]; return [w[0]*u[0]+w[1]*u[1], Math.abs(w[0]*u[1]-w[1]*u[0])];};
+      const [ts,ds]=meet(s), [te,de]=meet(e), totVoorwerp=(st.bron[0]-st.van[0])/u[0];
+      if(ts>=-TOL && ts<=totVoorwerp+TOL && ds<=DWARS && te-ts>=MINLEN && de<=Math.max(DWARS,te*Math.tan(HOEK*Math.PI/180))) err=ds+de;
+    }else{
+      const u=richting(st.van,st.naar), w=[e[0]-st.van[0], e[1]-st.van[1]];
+      const langs=w[0]*u[0]+w[1]*u[1], dwars=Math.abs(w[0]*u[1]-w[1]*u[0]), d=afstand(s,st.van);
+      if(d<=TOL && langs>=(st.min||MINLEN) && dwars<=Math.max(DWARS,langs*Math.tan(HOEK*Math.PI/180))) err=d+dwars;
+    }
+    if(err!==null && (beste===null||err<beste)) beste=err;
+  }
+  return beste;
+}
+
+/* ---------- tekenen ---------- */
+const S=30, X=x=>570+S*x, Y=y=>225-S*y;
+const svg=document.getElementById("svg"), NS="http://www.w3.org/2000/svg", $=id=>document.getElementById(id);
+function el(naam,attr,ouder,tekst){
+  const e=document.createElementNS(NS,naam);
+  for(const k in attr) e.setAttribute(k,attr[k]);
+  if(tekst!==undefined) e.textContent=tekst;
+  (ouder||svg).appendChild(e); return e;
+}
+function lijn(g,p,q,kleur,dik,extra){
+  return el("line",Object.assign({x1:X(p[0]),y1:Y(p[1]),x2:X(q[0]),y2:Y(q[1]),style:`stroke:var(${kleur});stroke-width:${dik};stroke-linecap:round`},extra||{}),g);
+}
+function punt(g,p,kleur,r){el("circle",{cx:X(p[0]),cy:Y(p[1]),r:r||4,style:`fill:var(${kleur})`},g);}
+function tekst(g,p,t,dx,dy,anker,kleur){
+  el("text",{x:X(p[0])+(dx||0),y:Y(p[1])+(dy||0),"text-anchor":anker||"middle",style:kleur?`fill:var(${kleur})`:""},g,t);
+}
+function pijlkop(g,van,tot,kleur,maat){
+  const x=X(tot[0]),y=Y(tot[1]), h=Math.atan2(y-Y(van[1]),x-X(van[0]));
+  const p=(d,w)=>`${x-d*Math.cos(h)-w*Math.sin(h)},${y-d*Math.sin(h)+w*Math.cos(h)}`;
+  el("polygon",{points:`${x},${y} ${p(maat,maat*.5)} ${p(maat,-maat*.5)}`,style:`fill:var(${kleur})`},g);
+}
+// verleng vanaf 'van' richting 'naar' tot de rand van het vel
+function totRand(van,naar){
+  const u=richting(van,naar); let t=1e9;
+  if(u[0]) t=Math.min(t,((u[0]>0?19:-19)-van[0])/u[0]);
+  if(u[1]) t=Math.min(t,((u[1]>0?7.5:-7.5)-van[1])/u[1]);
+  return [van[0]+u[0]*t, van[1]+u[1]*t];
+}
+function tekenBasis(g,o){
+  for(let x=-19;x<=19;x++) lijn(g,[x,-7.5],[x,7.5],"--raster",1);
+  for(let y=-7;y<=7;y++) lijn(g,[-19,y],[19,y],"--raster",1);
+  lijn(g,[-19,0],[19,0],"--as",1.5);
+  tekst(g,[19,0],"hoofdas",-6,-7,"end","--zacht");
+  lijn(g,[0,-7.5],[0,7.5],"--lens",1.2,{"stroke-dasharray":"3 5"});
+  el("path",{d:`M ${X(0)} ${Y(4.5)} Q ${X(.75)} ${Y(0)} ${X(0)} ${Y(-4.5)} Q ${X(-.75)} ${Y(0)} ${X(0)} ${Y(4.5)} Z`,
+    style:"fill:var(--lensvul);stroke:var(--lens);stroke-width:2"},g);
+  tekst(g,[0,7],"bolle lens",10,0,"start","--lens");
+  punt(g,[0,0],"--lens"); tekst(g,[0,0],"O",12,19);
+  if(o.soort!=="terug") for(const x of [-o.f,o.f]){punt(g,[x,0],"--as",5); tekst(g,[x,0],"F",0,21);}
+  else{const b=o.beelden[0][0]; lijn(g,[b,-6.8],[b,6.8],"--zacht",6); tekst(g,[b,6.8],"scherm",0,-7,"middle","--zacht");}
+  const top=o.punten[0], voet=o.voet||o.punten[1];
+  lijn(g,voet,top,"--obj",5); pijlkop(g,voet,top,"--obj",15);
+  const links=Math.min(top[0],voet[0]);
+  if(links<-16) tekst(g,[links+.8,Math.min(top[1],voet[1])],"voorwerp",0,22);
+  else tekst(g,[links,o.voet?top[1]/2:Math.max(top[1],voet[1])*.6],"voorwerp",-12,4,"end");
+  lijn(g,[-18.5,-7],[-17.5,-7],"--zacht",2); tekst(g,[-17.5,-7],"= 1 cm",7,5,"start","--zacht");
+}
+function tekenStap(g,o,st,nieuw){
+  if(st.soort==="beeld"){
+    const [a,b]=st.vast, d=o.virtueel?{"stroke-dasharray":"9 6"}:{};
+    lijn(g,a,b,"--beeld",5,d); pijlkop(g,a,b,"--beeld",15);
+    const x=o.virtueel?Math.min(a[0],b[0]):Math.max(a[0],b[0]);
+    tekst(g,[x,(a[1]+b[1])/2+(o.voet?0:.5)],o.virtueel?"virtueel beeld":"reëel beeld",o.virtueel?-10:12,o.voet?4:-4,o.virtueel?"end":"start","--beeld");
+    return;
+  }
+  if(st.soort==="punt"){ punt(g,st.op,"--as",6); tekst(g,st.op,"F",0,21); return; }
+  const a=st.vast?st.vast[0]:st.van, b=st.vast?st.vast[1]:(st.tot||totRand(st.van,st.naar));
+  const stip=st.soort==="stippel";
+  const extra=stip?{"stroke-dasharray":"7 6"}:(nieuw?{class:"nieuw",pathLength:1}:{});
+  lijn(g,a,b,st.kleur,stip?1.8:2.2,extra);
+  if(!stip){
+    // pijlkop wijst in de richting van het licht
+    const [p,q]=st.omgekeerd?[b,a]:[a,b], deel=bovenste(o,st.punt)?.6:.45;
+    pijlkop(g,p,[p[0]+(q[0]-p[0])*deel,p[1]+(q[1]-p[1])*deel],st.kleur,11);
+    if(o.virtueel && st.straal==="brand" && st.bron) lijn(g,[-o.f,0],st.bron,"--zacht",1.2,{"stroke-dasharray":"2 4"});
+  }
+}
+
+/* ---------- toestand ---------- */
+let modus="demo", opg, stappen, demoStap=0, gedaan=new Set(), gereedschap="straal", start=null, muis=null, flits=null, flitsTimer=null, hintAan=false;
+let lagen={};
+function bouw(){
+  svg.textContent="";
+  lagen.basis=el("g",{}); lagen.lijnen=el("g",{}); lagen.voor=el("g",{});
+  tekenBasis(lagen.basis,opg);
+}
+const nl=(x,d=1)=>x.toFixed(d).replace(".",",");
+function nieuweOpgave(){
+  opg=TYPE.maak($("soort").value); stappen=TYPE.stappen(opg);
+  demoStap=0; gedaan.clear(); hintAan=false; zetGereedschap("straal"); wisInvoer(); bouw(); meld(""); toon();
+}
+const terug=()=>opg.soort==="terug";
+const klaarMet=()=>terug() ? gedaan.has("F1")&&gedaan.has("F2") : gedaan.has("beeld");
+const demoStappen=()=>stappen.filter(s=>!s.extra);
+const open=s=>!gedaan.has(s.id)&&(s.kan?s.kan(gedaan):(s.na||[]).every(id=>gedaan.has(id)));
+function wisInvoer(){start=null;flits=null;clearTimeout(flitsTimer);}
+function meld(t,soort){$("melding").textContent=t;$("melding").className="melding "+(soort||"");}
+
+function zichtbaar0(){const z=modus==="demo"?demoStappen().slice(0,demoStap).map(s=>s.id):[...gedaan];return z.includes("F1")&&z.includes("F2");}
+function toon(nieuwId){
+  const demo=modus==="demo", klaar=klaarMet(), reeks=demoStappen();
+  $("tStippel").hidden=terug(); $("tPunt").hidden=!terug();
+  $("app").classList.toggle("oefen",!demo);
+  $("mDemo").setAttribute("aria-pressed",demo); $("mOefen").setAttribute("aria-pressed",!demo);
+  $("balkDemo").hidden=!demo; $("balkOefen").hidden=demo;
+  const twee=opg.punten.length===2, [top,onder]=opg.punten, lengte=afstand(top,onder||opg.voet);
+  const beeldLengte=afstand(opg.beelden[0],opg.beelden[1]||opg.beeldVoet);
+  const vTekst=!twee||top[0]===onder[0] ? `<b>v = ${nl(-top[0])} cm</b>` : `<b>v bovenkant = ${nl(-top[0])} cm</b><b>v onderkant = ${nl(-onder[0])} cm</b>`;
+  $("gegevens").innerHTML=`<b>f = ${terug()&&!zichtbaar0()?"?":nl(opg.f)+" cm"}</b>${vTekst}`+(terug()?`<b>scherm op ${nl(opg.beelden[0][0])} cm van de lens</b>`:`<b>voorwerp ${nl(lengte)} cm lang</b>`);
+  const zichtbaar=demo?reeks.slice(0,demoStap):stappen.filter(s=>gedaan.has(s.id));
+  lagen.lijnen.textContent="";
+  // stippellijnen onderop, zodat echte stralen erbovenop liggen
+  for(const s of [...zichtbaar].sort((a,b)=>(b.soort==="stippel")-(a.soort==="stippel"))) tekenStap(lagen.lijnen,opg,s,s.id===nieuwId);
+
+  const kant=opg.virtueel?"links":"rechts", bb=opg.beelden.map(q=>nl(Math.abs(q[0])));
+  const uitkomst=(!twee||bb[0]===bb[1] ? `Beeldafstand b = ${bb[0]} cm ${kant} van de lens` : `Beeldafstand b: ${bb[0]} cm (${uiteinde(opg,0)}) en ${bb[1]} cm (${uiteinde(opg,1)}) ${kant} van de lens`)
+    +`, lengte van het beeld ${nl(beeldLengte)} cm.`;
+  if(demo){
+    $("uitleg").textContent= demoStap===0
+      ? (terug()?"Klik op Volgende stap en kijk hoe je de brandpunten terugvindt.":"Klik op Volgende stap en kijk hoe de stralen vanaf het voorwerp lopen.")
+      : reeks[demoStap-1].tekst + (demoStap===reeks.length?" "+(terug()?`De brandpuntsafstand is ${nl(opg.f)} cm.`:uitkomst):"");
+    $("teller").textContent=`Stap ${demoStap} van ${reeks.length}`;
+    $("terug").disabled=demoStap===0; $("verder").disabled=$("alles").disabled=demoStap===reeks.length;
+  }else if(klaar){
+    $("uitleg").textContent=(terug()?`De brandpuntsafstand is ${nl(opg.f)} cm.`:uitkomst)+(!terug()&&!stappen.every(x=>gedaan.has(x.id))?" Je mag de derde straal nog tekenen.":"")+" Druk op N voor een nieuwe opgave.";
+  }else if(terug()){
+    $("uitleg").textContent="Zoek de brandpunten. 1) Trek vanaf elk uiteinde dat niet op de hoofdas staat een lijn door O tot het scherm. 2) Teken de beeldpijl. 3) Teken één lijn evenwijdig aan de hoofdas en de schuine lijn die door een brandpunt gaat. 4) Kies Brandpunt en klik beide punten F aan.";
+  }else{
+    $("uitleg").textContent=(twee?"Teken minstens twee stralen vanaf de bovenkant en twee vanaf de onderkant, in de volgorde die je wilt. Verbind daarna de twee snijpunten met de beeldpijl."
+      :"Teken minstens twee van de drie constructiestralen vanaf de pijlpunt en daarna het beeld. De derde straal mag je ook tekenen.")+" Klik op een beginpunt en dan op een eindpunt. De straal door O mag in één keer; de andere stralen zijn twee lijnen (tot de lens en na de lens). Esc annuleert.";
+  }
+  $("hint").hidden=demo||!hintAan;
+  if(terug()) $("hint").innerHTML=`<ol><li>Een straal door het optisch midden gaat rechtdoor. Waar hij het scherm raakt, ligt het beeld van dat punt.</li>
+   <li>Een straal die evenwijdig aan de hoofdas invalt, gaat na de lens door het brandpunt en komt ook in het beeldpunt aan.</li>
+   <li>Andersom mag ook: teken vanaf het beeldpunt evenwijdig terug naar de lens en verbind dat punt met het voorwerp.</li>
+   <li>Het andere brandpunt ligt even ver van de lens.</li></ol>`;
+  else $("hint").innerHTML=(twee?"Je hebt vanaf de bovenkant en vanaf de onderkant van de pijl elk twee stralen nodig. Kies per uiteinde uit:":"Je hebt twee stralen nodig. Kies uit:")+`<ol>
+   <li>één door het optisch midden;</li>
+   <li>één eerst evenwijdig aan de hoofdas en daarna door het brandpunt;</li>
+   <li>één eerst ${opg.virtueel?"alsof hij uit het brandpunt komt":"door het brandpunt"} en daarna evenwijdig aan de hoofdas.</li></ol>`+
+   (opg.virtueel?"Snijden de stralen elkaar rechts niet? Verleng ze dan naar links met stippellijnen.":"")+
+   (twee?"Elk uiteinde geeft een snijpunt. Verbind die twee met de beeldpijl.":"");
+  const rijen=terug()?rijenTerug(zichtbaar):RAYS.map(([id,naam])=>{
+    let klaar=true;
+    const delen=opg.punten.map((_,i)=>i).sort((a,b)=>bovenste(opg,b)-bovenste(opg,a)).map(i=>{
+      const d=stappen.filter(s=>s.straal===id&&s.punt===i), n=d.filter(s=>zichtbaar.includes(s)).length;
+      if(n<d.length) klaar=false;
+      return twee?`<span style="color:var(${kleurVan(opg,i)})">${uiteinde(opg,i)} ${n}/${d.length}</span>`:`(${n} van ${d.length} lijnen)`;
+    });
+    return [klaar,`${naam} ${delen.join(" · ")}`];
+  });
+  if(!terug()) rijen.push([zichtbaar.some(s=>s.id==="beeld"),"Beeldpijl"]);
+  $("lijst").innerHTML=rijen.map(([k,t])=>`<li class="${k?"klaar":""}"><span>${k?"✓":"○"}</span><span>${t}</span></li>`).join("");
+  tekenInvoer();
+}
+function rijenTerug(z){
+  const heeft=id=>z.some(s=>s.id===id), n=opg.punten.length;
+  const mids=opg.punten.filter((_,i)=>heeft(i+"mid2")).length;
+  return [[mids===n,`Door het optisch midden tot het scherm (${mids} van ${n})`],[heeft("beeld"),"Beeldpijl op het scherm"],
+    [opg.punten.some((_,i)=>heeft(i+"v2")||heeft(i+"s2")),"Lijn die door een brandpunt gaat"],
+    [heeft("F1")&&heeft("F2"),`Brandpunten F (${[heeft("F1"),heeft("F2")].filter(Boolean).length} van 2)`]];
+}
+function tekenInvoer(){
+  lagen.voor.textContent="";
+  if(modus!=="oefen") return;
+  if(flits){lijn(lagen.voor,flits[0],flits[1],"--fout",3);}
+  if(start){
+    punt(lagen.voor,start,"--fg",5);
+    if(muis) lijn(lagen.voor,start,muis,"--fg",1.8,{opacity:.6,"stroke-dasharray":gereedschap==="stippel"?"7 6":"none"});
+  }
+}
+
+/* ---------- invoer ---------- */
+function positie(ev){
+  const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return [(p.x-570)/S,(225-p.y)/S];
+}
+function besteStap(lijst,a,b){
+  let top=null;
+  for(const s of lijst){const e=past(s,a,b); if(e!==null&&(!top||e<top.e)) top={s,e};}
+  return top;
+}
+function fout(a,b,uitleg){
+  meld("Probeer het nog eens. "+(uitleg||""),"fout");
+  flits=[a,b]; clearTimeout(flitsTimer);
+  flitsTimer=setTimeout(()=>{flits=null;tekenInvoer();},900);
+}
+// de straal door O mag ook in één keer getekend worden
+function heleLijnen(){
+  return opg.punten.map((P,i)=>({id:i+"heel",soort:"straal",van:P,naar:[0,0],min:afstand(P,[0,0])+MINLEN,dek:[i+"mid1",i+"mid2"]}));
+}
+function geluktMelding(){
+  if(!klaarMet()||(!terug()&&!gedaan.has("beeld"))){meld("Goed!","goed");return;}
+  if(terug()){meld(`Goed gedaan, je hebt beide brandpunten gevonden. f = ${nl(opg.f)} cm.`,"goed");return;}
+  const groot=afstand(opg.beelden[0],opg.beelden[1]||opg.beeldVoet)/afstand(opg.punten[0],opg.punten[1]||opg.voet);
+  meld(`Goed gedaan, de constructie is compleet. Het beeld is ${opg.virtueel?"virtueel, rechtop":"reëel, omgekeerd"} en ${groot>1.03?"vergroot":groot<0.97?"verkleind":"even groot"}.`,"goed");
+}
+function voltooi(ids){ids.forEach(id=>gedaan.add(id)); geluktMelding(); toon(ids[ids.length-1]);}
+function beoordeel(a,b){
+  const heel=besteStap(heleLijnen().filter(h=>!gedaan.has(h.dek[1])),a,b);
+  if(heel){voltooi(heel.s.dek);return;}
+  const vanSoort=stappen.filter(s=>s.soort===gereedschap);
+  const nieuw=besteStap(vanSoort.filter(open),a,b);
+  const oud=besteStap(vanSoort.filter(s=>gedaan.has(s.id)),a,b);
+  if(oud&&(!nieuw||oud.e<nieuw.e-0.3)){meld("Deze lijn heb je al getekend.");return;}
+  if(nieuw){voltooi([nieuw.s.id]);return;}
+  const vroeg=besteStap(vanSoort.filter(s=>!gedaan.has(s.id)),a,b);
+  if(vroeg){
+    fout(a,b, vroeg.s.id==="beeld"?"Teken eerst "+(terug()?"alle lijnen door O tot het scherm.":"twee stralen"+(opg.punten.length===2?" vanaf elk uiteinde":"")+(opg.virtueel?", met hun stippellijnen.":"."))
+      : vroeg.s.soort==="stippel"?"Teken eerst deze straal na de lens."
+      : terug()&&vroeg.s.straal==="route"&&!gedaan.has("beeld")?"Teken eerst de beeldpijl op het scherm."
+      : "Teken eerst het stuk tot de lens."); return;
+  }
+  if(besteStap(stappen.filter(s=>s.soort!==gereedschap&&s.soort!=="punt"),a,b)){fout(a,b,"Let op welk soort lijn je hebt gekozen.");return;}
+  fout(a,b);
+}
+function beoordeelPunt(p){
+  const f=stappen.filter(s=>s.soort==="punt").find(s=>afstand(p,s.op)<=TOL);
+  if(f&&gedaan.has(f.id)){meld("Dit brandpunt heb je al gemarkeerd.");return;}
+  if(f&&open(f)){voltooi([f.id]);return;}
+  meld("Probeer het nog eens. "+(f?"Teken eerst een lijn die door een brandpunt gaat.":""),"fout");
+}
+svg.addEventListener("click",ev=>{
+  if(modus!=="oefen"||(terug()?klaarMet():stappen.every(x=>gedaan.has(x.id)))) return;
+  const p=positie(ev);
+  if(gereedschap==="punt"){beoordeelPunt(p);return;}
+  if(!start){start=p;muis=p;flits=null;meld("");tekenInvoer();return;}
+  if(afstand(start,p)<0.3) return;
+  const a=start; start=null; tekenInvoer(); beoordeel(a,p); tekenInvoer();
+});
+svg.addEventListener("mousemove",ev=>{if(start){muis=positie(ev);tekenInvoer();}});
+svg.addEventListener("contextmenu",ev=>{if(start){ev.preventDefault();start=null;tekenInvoer();}});
+
+function zetGereedschap(g){
+  gereedschap=g; start=null;
+  for(const [id,n] of [["tStraal","straal"],["tStippel","stippel"],["tBeeld","beeld"],["tPunt","punt"]]) $(id).setAttribute("aria-pressed",n===g);
+  if(lagen.voor) tekenInvoer();
+}
+function zetModus(m){
+  if(m===modus) return;
+  modus=m; zetGereedschap("straal");
+  if(m==="oefen") $("soort").value="mix";
+  nieuweOpgave();
+}
+function naarStap(n){const vooruit=n===demoStap+1; demoStap=Math.max(0,Math.min(demoStappen().length,n)); toon(vooruit?demoStappen()[demoStap-1].id:null);}
+$("mDemo").onclick=()=>{if(modus!=="demo"){$("soort").value="buiten";zetModus("demo");}};
+$("mOefen").onclick=()=>zetModus("oefen");
+$("soort").onchange=()=>{nieuweOpgave();$("soort").blur();};
+$("nieuw").onclick=nieuweOpgave;
+$("verder").onclick=()=>naarStap(demoStap+1);
+$("terug").onclick=()=>naarStap(demoStap-1);
+$("alles").onclick=()=>naarStap(demoStappen().length);
+$("tPunt").onclick=()=>zetGereedschap("punt");
+$("tStraal").onclick=()=>zetGereedschap("straal");
+$("tStippel").onclick=()=>zetGereedschap("stippel");
+$("tBeeld").onclick=()=>zetGereedschap("beeld");
+$("hintKnop").onclick=()=>{hintAan=!hintAan;toon();};
+$("opnieuw").onclick=()=>{gedaan.clear();wisInvoer();meld("");toon();};
+document.addEventListener("keydown",ev=>{
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.tagName==="SELECT") return;
+  const k=ev.key.toLowerCase();
+  if(k==="n") nieuweOpgave();
+  else if(modus==="demo"){ if(k==="arrowright") naarStap(demoStap+1); else if(k==="arrowleft") naarStap(demoStap-1); }
+  else if(k==="1") zetGereedschap("straal");
+  else if(k==="2"){ if(!terug()) zetGereedschap("stippel"); }
+  else if(k==="4"){ if(terug()) zetGereedschap("punt"); }
+  else if(k==="3") zetGereedschap("beeld");
+  else if(k==="h") $("hintKnop").click();
+  else if(k==="escape"){start=null;tekenInvoer();}
+});
+nieuweOpgave();
+</script>
+
+</body></html>
